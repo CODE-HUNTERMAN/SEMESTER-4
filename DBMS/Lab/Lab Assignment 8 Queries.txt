@@ -1,0 +1,140 @@
+-- Creating tables and inserting values 
+CREATE TABLE Sailors (
+  sid     INTEGER PRIMARY KEY,
+  sname   VARCHAR2(20),
+  rating  INTEGER,
+  age     NUMBER(5,1)
+);
+
+CREATE TABLE Boats (
+  bid     INTEGER PRIMARY KEY,
+  bname   VARCHAR2(20),
+  color   VARCHAR2(10)
+);
+
+CREATE TABLE Reserves (
+  sid     INTEGER,
+  bid     INTEGER,
+  day     DATE,
+  PRIMARY KEY (sid, bid, day),
+  FOREIGN KEY (sid) REFERENCES Sailors(sid),
+  FOREIGN KEY (bid) REFERENCES Boats(bid)
+);
+
+INSERT INTO Boats VALUES (101, 'Interlake', 'blue');
+INSERT INTO Boats VALUES (102, 'Interlake', 'red');
+INSERT INTO Boats VALUES (103, 'Clipper', 'green');
+INSERT INTO Boats VALUES (104, 'Marine', 'red');
+
+INSERT INTO Sailors VALUES (22, 'Dustin', 7, 45.0);
+INSERT INTO Sailors VALUES (29, 'Brutus', 1, 33.0);
+INSERT INTO Sailors VALUES (31, 'Lubber', 8, 55.5);
+INSERT INTO Sailors VALUES (32, 'Andy', 8, 25.5);
+INSERT INTO Sailors VALUES (58, 'Rusty', 10, 35.0);
+INSERT INTO Sailors VALUES (64, 'Horatio', 7, 35.0);
+INSERT INTO Sailors VALUES (71, 'Zorba', 10, 16.0);
+INSERT INTO Sailors VALUES (74, 'Horatio', 9, 35.0);
+INSERT INTO Sailors VALUES (85, 'Art', 3, 25.5);
+INSERT INTO Sailors VALUES (95, 'Bob', 3, 63.5);
+
+INSERT INTO Reserves VALUES (22, 101, TO_DATE('10/10/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (22, 102, TO_DATE('10/10/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (22, 103, TO_DATE('10/8/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (31, 102, TO_DATE('10/7/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (31, 104, TO_DATE('11/10/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (31, 103, TO_DATE('11/6/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (64, 101, TO_DATE('11/12/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (64, 104, TO_DATE('9/5/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (64, 102, TO_DATE('9/8/1998', 'MM/DD/YYYY'));
+INSERT INTO Reserves VALUES (74, 103, TO_DATE('9/8/1998', 'MM/DD/YYYY'));
+
+
+select * from Boats;
+
+select * from Sailors;
+
+select * from Reserves;
+
+-- 1) 
+SELECT DISTINCT S.sname
+FROM Sailors S
+JOIN Reserves R ON S.sid = R.sid
+JOIN Boats B ON R.bid = B.bid
+WHERE B.color IN ('red', 'green');
+
+-- 2) 
+select sname from Sailors S 
+where S.sid in (
+    Select R1.sid from Reserves R1 
+    join Boats B1 on B1.bid = R1.bid
+    where B1.color = 'red'
+) and S.sid in (
+    Select R2.sid from Reserves R2 
+    join Boats B2 on B2.bid = R2.bid
+    where B2.color = 'green'
+);
+
+-- 3) 
+select sname from Sailors 
+join Reserves On Sailors.sid = Reserves.sid
+where bid = 103
+
+-- 4) 
+select distinct S.sname from Sailors S
+join Reserves R on S.sid = R.sid
+join Boats B on R.bid = B.bid
+where B.color = 'red'
+
+-- 5) 
+select distinct S.sname from Sailors S
+where S.sid not in (
+    Select R.sid from Reserves R
+    join Boats B on R.bid = B.bid
+    where B.color = 'red'
+)
+
+-- 6)
+select S.sname from Sailors S 
+where S.sid in (
+    Select R.sid from Reserves R
+    group by R.sid
+    having count(*) >= 1
+)
+-- easier ~~
+SELECT DISTINCT S.sname
+FROM Sailors S
+JOIN Reserves R ON S.sid = R.sid;
+
+
+-- 7) 
+select sname, rating from Sailors 
+where rating > any (
+    select rating from Sailors 
+    where sname = 'Horatio'
+)
+
+-- 8) 
+select sname, rating from Sailors 
+where rating > all (
+    select rating from Sailors 
+    where sname = 'Horatio'
+)
+
+-- 9)
+select sname, rating from Sailors 
+where rating = (
+    select max(rating) from Sailors
+)
+
+-- 10) **
+SELECT S.sname
+FROM Sailors S
+WHERE S.sid IN (
+    SELECT R.sid
+    FROM Reserves R
+    GROUP BY R.sid
+    HAVING COUNT(DISTINCT R.bid) = (SELECT COUNT(*) FROM Boats)
+)
+
+
+

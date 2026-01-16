@@ -1,0 +1,145 @@
+-- Assignment 3 Queries
+-- 1)
+SELECT CHR(67) AS Character FROM DUAL;
+
+-- 2)
+SELECT concat('Hello, ', 'World!') AS Character FROM DUAL;
+
+-- 3)
+SELECT instr('Hello, World', ',') AS Character FROM DUAL;
+
+-- 4)
+SELECT length('Hello, World') AS Answer FROM DUAL;
+
+-- 5)
+SELECT lpad('Hello, World', 20, '~') AS Answer FROM DUAL;
+
+-- 6)
+SELECT ltrim('Hello, World', 'Hel') AS Answer FROM DUAL;
+
+-- 7)
+SELECT rpad('Hello, World', 20, '~') AS Answer FROM DUAL;
+
+-- 8)
+SELECT rtrim('Hello, World', 'd!') AS Answer FROM DUAL;
+
+-- 9)
+SELECT replace('Hello, World', 'World', 'Replaced!') AS Answer FROM DUAL;
+
+-- 10)
+SELECT substr('Hello, World', instr('Hello World!', 'W'), 4) AS Answer FROM DUAL;
+
+-- 11)
+SELECT INITCAP('hello world!') AS capitalized_string FROM dual;
+
+-- 12)
+SELECT lower('HELLO WORLD!') AS capitalized_string FROM dual;
+
+-- 13)
+SELECT UPPER('hello world!') AS capitalized_string FROM dual;
+
+-- 14)
+SELECT TRANSLATE('SQL Tutorial', 'ST', 'XY') AS translated_string FROM dual;
+
+-- 15)
+SELECT abs(-220) AS Answer FROM dual;
+
+-- 16)
+SELECT ceil(25.23) AS Answer FROM dual;
+
+-- 17)
+SELECT COS(0) AS cosine_of_zero,
+       COS(1) AS cosine_of_pi_over_2,
+       COS(1.57) AS cosine_of_pi
+FROM dual;
+
+-- 18)
+select exp(1) as Answer from dual;
+
+-- 19)
+select floor(25.96) as Answer from dual;
+
+-- 20)
+select mod(1600, 300) as Answer from dual;
+
+-- 21)
+select power(2, 10) as Answer from dual;
+
+-- 22)
+SELECT ROUND(123.456, 1) AS Answer FROM DUAL; 
+
+-- 23) -1 for negative, 0 for zero, 1 for positive
+select sign(10) as Answer from dual;
+
+-- 24)
+select sqrt(25) as Answer from dual
+
+-- 25)
+select trunc(25.245, 2) as Answer from dual
+
+-- 26)
+select sysdate as Answer from dual
+
+-- 27)
+select add_months(to_date('01-JAN-2025', 'DD-MON-YYYY'), 3) as Answer from dual
+
+-- 28)
+select last_day(to_date('01-JAN-2025', 'DD-MON-YYYY')) as Answer from dual
+
+-- 29)
+select months_between(to_date('01-JAN-2024', 'DD-MON-YYYY'), to_date('01-JAN-2023', 'DD-MON-YYYY')) as answer from dual  
+
+-- 30)
+SELECT NEXT_DAY(TO_DATE('15-JAN-2023', 'DD-MON-YYYY'), 'MONDAY') AS answer FROM dual -- returns 16 jan, which is the next Monday
+
+-- 31)
+SELECT GREATEST(10, 20, 30) AS answer FROM dual
+
+-- 32)
+SELECT LEAST(10, 20, 30) AS answer FROM dual
+
+-- Ques 2)
+SELECT TO_CHAR(SYSDATE, 'HH24:MI:SS') AS current_time FROM dual
+
+-- Ques 3 - 6)
+-- create table
+create table emp (
+  ename varchar2(100),
+  salary number,
+  commission number,
+  hiredate date
+);
+
+-- Insert values
+-- Employee 1 (Joined in 1985)
+insert into emp (ename, salary, commission, hiredate) 
+values ('John Doe', 3000, 500, to_date('15-MAY-1985', 'DD-MON-YYYY'));
+
+-- Employee 2 (Joined in 2023)
+insert into emp (ename, salary, commission, hiredate) 
+values ('Jane Smith', 4000, null, to_date('20-FEB-2025', 'DD-MON-YYYY'));
+
+-- Employee 3 (Generic)
+insert into emp (ename, salary, commission, hiredate) 
+values ('Bob Brown', 3500, 700, to_date('10-AUG-1990', 'DD-MON-YYYY'));
+
+-- Employee 4 (Joined in 2022)
+insert into emp (ename, salary, commission, hiredate) 
+values ('Alice Green', 4500, null, to_date('30-NOV-2022', 'DD-MON-YYYY'));
+
+-- Employee 5 (Generic)
+insert into emp (ename, salary, commission, hiredate) 
+values ('Charlie Black', 3200, 600, to_date('25-APR-2000', 'DD-MON-YYYY'));
+
+-- Ques 3
+select ename, salary + nvl(commission, 0) as total_compensation from emp
+
+-- Ques 4
+-- to_date('10-FEB-2025', 'DD-MON--YYYY').
+
+-- Ques 5
+select ename, hiredate from emp where to_char(hiredate, 'yyyy') = '1985'
+
+-- Ques 6
+select ename, hiredate from emp where extract(year from hiredate) = extract(year from sysdate);
+

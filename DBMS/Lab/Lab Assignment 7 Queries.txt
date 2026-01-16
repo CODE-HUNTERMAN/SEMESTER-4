@@ -1,0 +1,161 @@
+-- 1) Creating tables 
+-- Table: SalesPeople
+CREATE TABLE SalesPeople (
+    Snum NUMBER PRIMARY KEY,
+    Sname VARCHAR2(50) UNIQUE,
+    City VARCHAR2(50),
+    Comm NUMBER(4,2)
+);
+
+INSERT INTO SalesPeople VALUES (1001, 'Peel', 'London', 0.12);
+INSERT INTO SalesPeople VALUES (1002, 'Serres', 'Sanjose', 0.13);
+INSERT INTO SalesPeople VALUES (1004, 'Motika', 'London', 0.11);
+INSERT INTO SalesPeople VALUES (1007, 'Rifkin', 'Barcelona', 0.15);
+INSERT INTO SalesPeople VALUES (1003, 'Axelrod', 'New York', 0.10);
+
+-- Table: Customers
+CREATE TABLE Customers (
+    Cnum NUMBER PRIMARY KEY,
+    Cname VARCHAR2(50),
+    City VARCHAR2(50) NOT NULL,
+    Snum NUMBER,
+    FOREIGN KEY (Snum) REFERENCES SalesPeople(Snum)
+);
+
+INSERT INTO Customers VALUES (2001, 'Hoffman', 'London', 1001);
+INSERT INTO Customers VALUES (2002, 'Giovanni', 'Rome', 1003);
+INSERT INTO Customers VALUES (2003, 'Liu', 'Sanjose', 1002);
+INSERT INTO Customers VALUES (2004, 'Grass', 'Berlin', 1002);
+INSERT INTO Customers VALUES (2006, 'Clemens', 'London', 1001);
+INSERT INTO Customers VALUES (2008, 'Cisneros', 'Sanjose', 1007);
+INSERT INTO Customers VALUES (2007, 'Pereira', 'Rome', 1004);
+
+-- Table: Orders
+CREATE TABLE Orders (
+    Onum NUMBER PRIMARY KEY,
+    Amt NUMBER(10,2),
+    Odate DATE,
+    Cnum NUMBER,
+    Snum NUMBER,
+    FOREIGN KEY (Cnum) REFERENCES Customers(Cnum),
+    FOREIGN KEY (Snum) REFERENCES SalesPeople(Snum)
+);
+
+INSERT INTO Orders VALUES (3001, 18.69, TO_DATE('3-10-1990', 'DD-MM-YYYY'), 2008, 1007);
+INSERT INTO Orders VALUES (3003, 767.19, TO_DATE('3-10-1990', 'DD-MM-YYYY'), 2001, 1001);
+INSERT INTO Orders VALUES (3002, 1900.10, TO_DATE('3-10-1990', 'DD-MM-YYYY'), 2007, 1004);
+INSERT INTO Orders VALUES (3005, 5160.45, TO_DATE('3-10-1990', 'DD-MM-YYYY'), 2003, 1002);
+INSERT INTO Orders VALUES (3006, 1098.16, TO_DATE('3-10-1990', 'DD-MM-YYYY'), 2008, 1007);
+INSERT INTO Orders VALUES (3009, 1713.23, TO_DATE('4-10-1990', 'DD-MM-YYYY'), 2002, 1003);
+INSERT INTO Orders VALUES (3007, 75.75, TO_DATE('4-10-1990', 'DD-MM-YYYY'), 2004, 1002);
+INSERT INTO Orders VALUES (3008, 4273.00, TO_DATE('5-10-1990', 'DD-MM-YYYY'), 2006, 1001);
+INSERT INTO Orders VALUES (3010, 1309.95, TO_DATE('6-10-1990', 'DD-MM-YYYY'), 2004, 1002);
+INSERT INTO Orders VALUES (3011, 9891.88, TO_DATE('6-10-1990', 'DD-MM-YYYY'), 2006, 1001);
+
+select * from Orders;
+
+Select * from SalesPeople;
+
+Select * from Customers;
+
+-- 2) 
+select Sname from SalesPeople
+where Snum in (
+    select Snum from Orders 
+    group by Snum
+    having SUM(AMT) > 2000
+)
+
+-- 3)
+select Snum from Customers
+group by Snum
+having COUNT(*) >= 2
+
+    
+-- 4)
+select Sname from SalesPeople 
+where Snum in (
+    select Snum from Customers
+    group by Snum
+    having COUNT(*) >= 2
+)
+
+-- 5) 
+select Count(*) as Sales_Persons_from_mentioned 
+from SalesPeople
+where City in ('London', 'Paris')
+
+-- 6) 
+select Cname from Customers 
+where Snum in (
+    select Snum 
+    from SalesPeople
+    where City in ('London', 'Paris')
+)
+
+-- 7) 
+select Cname from Customers
+where Cnum in (
+    select Cnum from Orders 
+    where Amt > 2000
+)
+
+-- 8) ****
+SELECT C.Cname FROM Customers C
+JOIN SalesPeople S ON C.Snum = S.Snum
+WHERE C.City = S.City;
+
+-- Using subquery ->
+SELECT Cname
+FROM Customers C
+WHERE City = (
+  SELECT City
+  FROM SalesPeople S
+  WHERE S.Snum = C.Snum
+);
+
+-- 9) 
+select Sname from SalesPeople
+where Snum in (
+    select Snum from Customers
+    group by Snum
+    having COUNT(*) >= 2
+) and Comm > 0.1
+
+-- 10)
+SELECT C.Cname, S.Sname FROM Customers C
+JOIN SalesPeople S ON C.Snum = S.Snum
+WHERE C.Cnum IN (
+  SELECT Cnum FROM Orders
+  GROUP BY Cnum
+  HAVING COUNT(*) = 1
+);
+
+-- 11) 
+-- Insert
+INSERT INTO SalesPeople VALUES (1005, 'Nash', 'Paris', 0.14);
+
+-- Query for salespeople with no customers
+SELECT Sname FROM SalesPeople
+WHERE Snum NOT IN (
+  SELECT DISTINCT Snum FROM Customers
+);
+
+-- 12) 
+SELECT Odate, COUNT(DISTINCT Snum) AS SalespeopleCount
+FROM Orders
+GROUP BY Odate;
+
+-- 13) ***
+SELECT COUNT(DISTINCT s1.Snum)
+FROM SalesPeople s1
+WHERE EXISTS (
+    SELECT 1 FROM SalesPeople s2
+    WHERE s1.Snum <> s2.Snum
+    AND s1.City = s2.City
+    AND s1.Comm = s2.Comm
+);
+
+
+
+

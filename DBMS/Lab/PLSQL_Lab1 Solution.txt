@@ -1,0 +1,176 @@
+-- PL/SQL Assignment 1
+
+-- 1
+DECLARE
+    a NUMBER := 10;
+    b NUMBER := 20;
+    c NUMBER := 30;
+    greatest NUMBER;
+BEGIN
+    IF a > b AND a > c THEN 
+        greatest := a;
+    ELSIF b > c THEN
+        greatest := b;
+    else    
+        greatest := c;
+    end if;
+    dbms_output.put_line('Greatest number is : ' || greatest);
+END;
+
+-- 2
+declare
+    num NUMBER;
+
+begin
+    num := &num; -- Taking input
+
+    if mod(num, 2) = 0 then
+        dbms_output.put_line(num || ' is even');
+    else    
+        dbms_output.put_line(num || ' is odd');
+    end if;
+end;
+
+-- 3
+declare
+    marks NUMBER;
+    grade VARCHAR(255);
+BEGIN
+    marks := &marks;
+    case
+        when marks >= 80 then grade := 'A';
+        when marks >= 70 and marks < 80 then grade := 'B';
+        when marks >= 50 and marks < 70 then grade := 'C';
+        when marks >= 40 and marks < 50 then grade := 'D';
+        when marks < 40 then grade := 'E';
+    end case;
+
+    dbms_output.put_line('Grade awarded is: ' || grade);
+end;
+
+-- 4
+declare
+  num number := &num;
+begin
+  for i in 1..10 loop
+    dbms_output.put_line(num || ' * ' || i || ' = ' || (num * i));
+  end loop;
+end;
+
+-- 5
+DECLARE
+  num number := &num;
+  fact NUMBER := 1;
+  i NUMBER := 1;
+BEGIN
+  WHILE i <= num LOOP
+    fact := fact * i;
+    i := i + 1;
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Factorial of ' || num || ': ' || fact);
+END;
+
+-- 6
+declare
+    a number := 0;
+    b number := 1;
+    upto number := &upto;
+    c number;
+    i number := 1;
+
+begin 
+    dbms_output.put_line(a);
+    dbms_output.put_line(b);
+    while i <= upto loop
+        c:= a + b;
+        dbms_output.put_line(c);
+        a := b;
+        b := c;
+        i := i + 1;
+  END LOOP;
+END;
+
+-- 7 REVERSE A NUMBER **
+DECLARE
+  num NUMBER := &num;
+  rev NUMBER := 0;
+  r NUMBER;
+BEGIN
+  WHILE num > 0 LOOP
+    r := MOD(num, 10);
+    rev := rev * 10 + r;
+    num := TRUNC(num / 10);
+  END LOOP;
+  DBMS_OUTPUT.PUT_LINE('Reversed Number: ' || rev);
+END;
+
+-- 8
+-- As a procedure
+CREATE OR REPLACE PROCEDURE calc_operations (
+  a IN NUMBER,
+  b IN NUMBER,
+  choice IN CHAR
+)
+IS
+BEGIN
+  CASE choice
+    WHEN '+' THEN DBMS_OUTPUT.PUT_LINE('Addition: ' || (a + b));
+    WHEN '-' THEN DBMS_OUTPUT.PUT_LINE('Subtraction: ' || (a - b));
+    WHEN '*' THEN DBMS_OUTPUT.PUT_LINE('Multiplication: ' || (a * b));
+    WHEN '/' THEN 
+      IF b != 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Division: ' || (a / b));
+      ELSE
+        DBMS_OUTPUT.PUT_LINE('Cannot divide by zero');
+      END IF;
+    ELSE DBMS_OUTPUT.PUT_LINE('Invalid choice');
+  END CASE;
+END;
+
+
+-- calling procedure
+EXEC calc_operations(10, 2, '+');
+
+
+-- As a function
+CREATE OR REPLACE FUNCTION calc_func (
+  a IN NUMBER,
+  b IN NUMBER,
+  choice IN CHAR
+) RETURN NUMBER
+IS
+  result NUMBER;
+BEGIN
+  CASE choice
+    WHEN '+' THEN result := a + b;
+    WHEN '-' THEN result := a - b;
+    WHEN '*' THEN result := a * b;
+    WHEN '/' THEN 
+      IF b != 0 THEN
+        result := a / b;
+      ELSE
+        result := NULL;
+      END IF;
+    ELSE
+      result := NULL;
+  END CASE;
+  RETURN result;
+END;
+
+
+-- calling function
+SELECT calc_func(10, 2, '*') FROM dual;
+
+
+-- 10 ** 
+DECLARE
+  hr NUMBER := TO_NUMBER(TO_CHAR(SYSDATE, 'HH24'));
+BEGIN
+  IF hr < 12 THEN
+    DBMS_OUTPUT.PUT_LINE('Good Morning');
+  ELSIF hr < 17 THEN
+    DBMS_OUTPUT.PUT_LINE('Good Afternoon');
+  ELSE
+    DBMS_OUTPUT.PUT_LINE('Good Night');
+  END IF;
+END;

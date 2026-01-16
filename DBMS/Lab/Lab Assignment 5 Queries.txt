@@ -1,0 +1,200 @@
+-- 1) ~~
+CREATE TABLE dept (
+    deptno 	INT PRIMARY KEY,        
+    dept_name 	VARCHAR(50) CHECK (dept_name IN ('Acc', 'comp', 'elect'))  
+);
+
+-- Insert sample data into dept table
+INSERT INTO dept (deptno, dept_name) VALUES (10, 'Acc');   
+INSERT INTO dept (deptno, dept_name) VALUES (20, 'Comp');  
+INSERT INTO dept (deptno, dept_name) VALUES (30, 'Elect'); 
+
+-- 2) ~~
+
+-- Create the emp table
+CREATE TABLE emp (
+    empno NUMBER PRIMARY KEY,            -- Primary key
+    emp_name VARCHAR2(50) UNIQUE NOT NULL, -- Unique employee name
+    job VARCHAR2(10) CHECK (job IN ('Prof', 'AP', 'Lect')), -- Job constraint
+    sal NUMBER NOT NULL,                 -- Salary cannot be null
+    deptno NUMBER,                       -- Foreign key to dept table
+    mgr_no NUMBER,                       -- Self-referential foreign key (manager)
+    
+    -- Foreign key constraint for deptno
+    CONSTRAINT fk_deptno FOREIGN KEY (deptno) REFERENCES dept(deptno),
+    
+    -- Self-referential foreign key for mgr_no (manager)
+    CONSTRAINT fk_mgr_no FOREIGN KEY (mgr_no) REFERENCES emp(empno)
+);
+
+
+-- CEO
+INSERT INTO emp (empno, emp_name, job, sal, deptno, mgr_no) 
+VALUES (101, 'John Doe', 'Prof', 75000, 10, NULL);
+
+-- Manager (managed by John Doe)
+INSERT INTO emp (empno, emp_name, job, sal, deptno, mgr_no) 
+VALUES (102, 'Jane Smith', 'AP', 60000, 20, 101);
+
+-- Employee (managed by Jane Smith)
+INSERT INTO emp (empno, emp_name, job, sal, deptno, mgr_no) 
+VALUES (103, 'Alice Brown', 'Lect', 50000, 10, 102);
+
+-- Another employee (managed by Jane Smith)
+INSERT INTO emp (empno, emp_name, job, sal, deptno, mgr_no) 
+VALUES (104, 'Bob Green', 'Lect', 52000, 20, 102);
+
+-- Another employee (managed by John Doe)
+INSERT INTO emp (empno, emp_name, job, sal, deptno, mgr_no) 
+VALUES (105, 'Charlie Black', 'AP', 58000, 30, 101);
+
+SELECT e.empno, e.emp_name, e.job, e.sal, d.dept_name, m.emp_name AS manager_name
+FROM emp e
+LEFT JOIN dept d ON e.deptno = d.deptno
+LEFT JOIN emp m ON e.mgr_no = m.empno;
+
+-- 3) ~~
+create table S (
+    sno		NUMBER PRIMARY KEY,
+    sname	VARCHAR(100),
+    city	VARCHAR(100)
+)
+
+INSERT INTO S (sno, sname, city) VALUES (1, 'Alex', 'Mumbai');
+INSERT INTO S (sno, sname, city) VALUES (2, 'Priya', 'Delhi');
+INSERT INTO S (sno, sname, city) VALUES (3, 'Rahul', 'Kolkata');
+INSERT INTO S (sno, sname, city) VALUES (4, 'Sneha', 'Chennai');
+INSERT INTO S (sno, sname, city) VALUES (5, 'Vikram', 'Bengaluru');
+
+
+-- 4) ~~
+CREATE TABLE P (
+    pno     NUMBER PRIMARY KEY,
+    pname   VARCHAR2(50),
+    color   VARCHAR2(20)
+);
+
+INSERT INTO P (pno, pname, color) VALUES (100, 'Bolt', 'Silver');
+INSERT INTO P (pno, pname, color) VALUES (200, 'Screw', 'Black');
+INSERT INTO P (pno, pname, color) VALUES (300, 'Nut', 'Gold');
+INSERT INTO P (pno, pname, color) VALUES (400, 'Washer', 'White');
+INSERT INTO P (pno, pname, color) VALUES (500, 'Nail', 'Red');
+
+-- 5) ~~
+CREATE TABLE J (
+    jno     NUMBER PRIMARY KEY,
+    jname   VARCHAR2(50),
+    city    VARCHAR2(50)
+);
+
+INSERT INTO J (jno, jname, city) VALUES (10, 'Project Alpha', 'Mumbai');
+INSERT INTO J (jno, jname, city) VALUES (20, 'Project Beta', 'Delhi');
+INSERT INTO J (jno, jname, city) VALUES (30, 'Project Gamma', 'Kolkata');
+INSERT INTO J (jno, jname, city) VALUES (40, 'Project Delta', 'Chennai');
+INSERT INTO J (jno, jname, city) VALUES (50, 'Project Epsilon', 'Bengaluru');
+
+-- 6) ~~
+CREATE TABLE SPJ (
+    sno     NUMBER,
+    pno     NUMBER,
+    jno     NUMBER,
+    qty     NUMBER,
+    PRIMARY KEY (sno, pno, jno),
+    FOREIGN KEY (sno) REFERENCES S(sno),
+    FOREIGN KEY (pno) REFERENCES P(pno),
+    FOREIGN KEY (jno) REFERENCES J(jno)
+);
+
+-- Insert sample data
+INSERT INTO SPJ (sno, pno, jno, qty) VALUES (1, 100, 10, 50);
+INSERT INTO SPJ (sno, pno, jno, qty) VALUES (2, 200, 20, 100);
+INSERT INTO SPJ (sno, pno, jno, qty) VALUES (3, 300, 30, 75);
+INSERT INTO SPJ (sno, pno, jno, qty) VALUES (4, 400, 40, 200);
+INSERT INTO SPJ (sno, pno, jno, qty) VALUES (5, 500, 50, 150);
+
+-- ** --
+SELECT spj.sno, s.sname, s.city, 
+       spj.pno, p.pname, p.color, 
+       spj.jno, j.jname, j.city,
+       spj.qty
+FROM SPJ spj 
+LEFT JOIN S s ON spj.sno = s.sno
+LEFT JOIN P p ON spj.pno = p.pno
+LEFT JOIN J j ON spj.jno = j.jno;
+
+-- 7) inserted records in each of them already :)
+
+-- 8) ~~
+ALTER TABLE emp MODIFY sal NULL;
+
+-- 9) ~~
+SELECT * FROM USER_CONS_COLUMNS WHERE TABLE_NAME = 'EMP';
+-- OR -- 
+SELECT constraint_name, constraint_type, search_condition 
+FROM user_constraints 
+WHERE table_name = 'EMP';
+
+
+-- 10) ~~
+SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE FROM USER_CONSTRAINTS  WHERE TABLE_NAME = 'EMP';
+
+-- > dropping constraint name which contraint type as U
+alter table emp drop constraint SYS_C00182283266 
+
+-- 11) ~~
+alter table emp drop constraint fk_deptno;
+
+-- 12) ~~ 
+alter table emp add constraint fk_deptno_new FOREIGN KEY (deptno) REFERENCES dept(deptno);
+
+-- 13) ~~
+SELECT constraint_name, constraint_type, search_condition 
+FROM user_constraints 
+WHERE table_name = 'DEPT';
+
+alter table dept drop constraint SYS_C00182283260
+
+-- 14) ~~
+ALTER TABLE emp ADD comm NUMBER DEFAULT 0;
+
+-- 15) ~~
+ALTER TABLE emp MODIFY comm DEFAULT NULL;
+
+-- 16) ~~
+CREATE TABLE emp_duplicate AS SELECT * FROM emp;
+
+-- 17) ~~
+CREATE TABLE dept_copy (
+    department_id NUMBER,
+    department_name VARCHAR2(50)
+AS SELECT deptno, dept_name FROM dept WHERE 1=0;
+
+-- 18) ~~
+CREATE TABLE dept_empty AS SELECT * FROM dept WHERE 1=0;
+
+-- 19) ~~
+UPDATE emp SET emp_name = 'New Name', job = 'AP' WHERE empno = 101;
+
+-- 20) ~~
+DELETE FROM emp WHERE deptno = (SELECT deptno FROM dept WHERE dept_name = 'comp');
+
+-- 21) ~~
+ALTER TABLE emp DROP CONSTRAINT fk_deptno_new;
+ALTER TABLE emp ADD CONSTRAINT fk_deptno_new FOREIGN KEY (deptno) REFERENCES dept(deptno) ON DELETE SET NULL;
+DELETE FROM dept WHERE deptno = 101;
+
+-- 22) ~~
+ALTER TABLE emp DROP CONSTRAINT fk_deptno_new;
+ALTER TABLE emp ADD CONSTRAINT fk_deptno_new FOREIGN KEY (deptno) REFERENCES dept(deptno) ON DELETE CASCADE;
+DELETE FROM dept WHERE deptno = 102;
+
+-- 23) ~~
+UPDATE emp SET mgr_no = NULL WHERE mgr_no = 111;
+DELETE FROM emp WHERE empno = 111;
+
+-- 24) ~~
+UPDATE emp SET mgr_no = NULL WHERE mgr_no = 112;
+DELETE FROM emp WHERE empno = 112;
+
+-- 25) ~~
+DROP TABLE emp_duplicate;

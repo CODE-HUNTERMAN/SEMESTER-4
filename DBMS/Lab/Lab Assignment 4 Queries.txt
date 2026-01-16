@@ -1,0 +1,91 @@
+-- 1) 
+select sysdate as Answer from dual
+
+-- 2)
+select to_char(sysdate, 'DAY') as Answer from dual
+
+-- 3)
+select to_char(sysdate, 'MM -- YEAR') as Answer from dual
+
+-- 4) 
+select to_char(sysdate, 'DD-MONTH-YEAR') as Answer from dual
+
+-- 5)
+select to_char(CURRENT_TIMESTAMP , 'AM') as Answer from dual
+
+-- 6) 
+SELECT NEXT_DAY(sysdate, 'FRIDAY') AS answer FROM dual
+
+-- 7)
+SELECT round(SYSDATE, 'MM') AS Answer FROM dual;
+
+-- 8)
+SELECT trunc(SYSDATE, 'MM') AS Answer FROM dual;
+
+-- 9) 
+SELECT round(SYSDATE, 'YYYY') AS Answer FROM dual;
+
+-- 10)
+SELECT trunc(SYSDATE, 'MM') AS Answer FROM dual;
+
+-- 11)
+select systdate + 3 as Answer from dual;
+
+-- 12) 
+create table EMP(
+    Empno NUMBER,
+    Name VARCHAR2(20),
+    date_of_joining DATE
+)
+
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (101, 'John Doe', DATE '2025-02-10');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (102, 'Jane Smith', DATE '2025-02-12');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (103, 'Bob Brown', DATE '2025-01-20');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (104, 'Alice Johnson', DATE '2025-02-03');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (105, 'Charlie Clark', DATE '2025-02-10');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (106, 'Diana White', DATE '2025-02-14');
+INSERT INTO EMP (Empno, Name, date_of_joining) VALUES (107, 'Eve Black', DATE '2025-02-17');
+
+-- 13)
+select to_char(date_of_joining,'DAY') as Answer from EMP;
+
+-- 14)
+select * from emp where to_char(date_ofjoining,'DAY') = 'Monday';
+
+-- 15) 
+select * from emp where to_char(date_of_joining,'MM-YYYY') = to_char(sysdate, 'MM-YYYY');
+
+-- 16)
+select * from emp where date_of_joining between sysdate - 30 and sysdate;
+
+-- 17)
+CREATE TABLE Train (
+    TrainNo NUMBER(6) PRIMARY KEY,
+    date_of_departure DATE,
+    time_of_departure TIMESTAMP,
+    time_of_arrival TIMESTAMP
+);
+
+-- 18) 
+INSERT INTO Train (TrainNo, date_of_departure, time_of_departure, time_of_arrival) VALUES (101, DATE '2023-10-01', TIMESTAMP '2023-10-01 10:00:00', TIMESTAMP '2023-10-01 15:00:00');
+INSERT INTO Train (TrainNo, date_of_departure, time_of_departure, time_of_arrival) VALUES (102, DATE '2023-10-02', TIMESTAMP '2023-10-02 11:00:00', TIMESTAMP '2023-10-02 16:00:00');
+INSERT INTO Train (TrainNo, date_of_departure, time_of_departure, time_of_arrival) VALUES (103, DATE '2023-10-03', TIMESTAMP '2023-10-03 12:00:00', TIMESTAMP '2023-10-03 17:00:00');
+INSERT INTO Train (TrainNo, date_of_departure, time_of_departure, time_of_arrival) VALUES (104, DATE '2023-10-04', TIMESTAMP '2023-10-04 13:00:00', TIMESTAMP '2023-10-04 18:00:00');
+INSERT INTO Train (TrainNo, date_of_departure, time_of_departure, time_of_arrival) VALUES (105, DATE '2023-10-05', TIMESTAMP '2023-10-05 14:00:00', TIMESTAMP '2023-10-05 19:00:00');
+
+-- 19) 
+select * from Train where rownum <= 3;
+
+-- 20) 
+select time_of_departure,time_of_arrival from Train;
+
+-- 21)
+select * from Train where to_char(time_of_arrival, 'HH24:MI') >= '12:00'
+
+-- 22)
+select TrainNo from Train where time_of_departure between systimestamp and systimestamp + interval '1' hour
+
+-- this works but the above mentioned command does not
+SELECT SYSTIMESTAMP AS current_time,
+       SYSTIMESTAMP + INTERVAL '1' HOUR AS one_hour_later
+FROM dual;
